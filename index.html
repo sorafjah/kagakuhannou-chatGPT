@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>化学反応式 係数パズル（中2理科）</title>
+  <style>
+    :root{
+      --bg:#f6f8fb;
+      --card:#ffffff;
+      --ink:#0f172a;
+      --muted:#64748b;
+      --line:#e2e8f0;
+      --accent:#2563eb;
+      --ok:#16a34a;
+      --ng:#dc2626;
+      --shadow: 0 10px 25px rgba(2,6,23,.08);
+      --radius: 16px;
+    }
+
+    *{ box-sizing: border-box; }
+    body{
+      margin:0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", Meiryo, sans-serif;
+      color:var(--ink);
+      background: radial-gradient(1200px 600px at 20% -10%, rgba(37,99,235,.12), transparent 55%),
+                  radial-gradient(1000px 500px at 90% 0%, rgba(22,163,74,.10), transparent 55%),
+                  var(--bg);
+    }
+
+    .wrap{ max-width: 1100px; margin: 0 auto; padding: 18px 14px 28px; }
+
+    header{
+      display:flex; align-items:flex-start; justify-content:space-between; gap: 12px;
+      padding: 12px 12px 16px;
+    }
+    h1{ margin:0; font-size: 20px; letter-spacing: .02em; }
+    .sub{ margin-top: 6px; color: var(--muted); font-size: 13px; line-height: 1.45; }
+
+    .toolbar{
+      display:flex; flex-wrap: wrap; gap: 8px; align-items:center; justify-content:flex-end;
+    }
+    .select{
+      appearance:none;
+      border:1px solid var(--line);
+      background: var(--card);
+      border-radius: 12px;
+      padding: 10px 36px 10px 12px;
+      font-size: 14px;
+      box-shadow: 0 1px 0 rgba(15,23,42,.02);
+      background-image:
+        linear-gradient(45deg, transparent 50%, var(--muted) 50%),
+        linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+      background-position:
+        calc(100% - 18px) 18px,
+        calc(100% - 13px) 18px;
+      background-size: 6px 6px, 6px 6px;
+      background-repeat: no-repeat;
+      cursor:pointer;
+      min-width: 280px;
+    }
+
+    .btn{
+      border:1px solid var(--line);
+      background: var(--card);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 14px;
+      cursor:pointer;
+      box-shadow: 0 1px 0 rgba(15,23,42,.02);
+      transition: transform .04s ease, background .15s ease, border-color .15s ease;
+      user-select:none;
+      touch-action: manipulation;
+    }
+    .btn:active{ transform: translateY(1px); }
+    .btn.primary{
+      background: linear-gradient(180deg, rgba(37,99,235,.98), rgba(37,99,235,.88));
+      color: #fff;
+      border-color: rgba(37,99,235,.25);
+    }
+    .btn.ghost{ background: transparent; }
+
+    .grid{
+      display:grid;
+      grid-template-columns: 1.2fr .8fr;
+      gap: 14px;
+      align-items:start;
+    }
+
+    @media (max-width: 980px){
+      .grid{ grid-template-columns: 1fr; }
+      .select{ min-width: 240px; }
+    }
+
+    .card{
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+
+    .card-head{
+      padding: 14px 14px 10px;
+      border-bottom: 1px solid var(--line);
+      display:flex;
+      gap: 10px;
+      align-items:flex-start;
+      justify-content:space-between;
+      flex-wrap:wrap;
+    }
+
+    .title{ font-weight: 700; font-size: 16px; }
+    .hint{ color: var(--muted); font-size: 12.5px; line-height: 1.4; }
+
+    .content{ padding: 14px; }
+
+    /* 反応式レイアウト */
+    .equation{
+      display:flex;
+      gap: 10px;
+      align-items: stretch;
+      justify-content:center;
+      flex-wrap: wrap;
+    }
+
+    .side{
+      display:flex;
+      gap: 10px;
+      align-items: stretch;
+      flex-wrap: wrap;
+      justify-content:center;
+      padding: 6px;
+      border-radius: 14px;
+      background: rgba(2,6,23,.02);
+      border: 1px dashed rgba(100,116,139,.25);
+    }
+
+    .sep{
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding: 0 6px;
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 20px;
+      user-select:none;
+    }
+
+    .species{
+      width: min(280px, 92vw);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: #fff;
+      overflow:hidden;
+      display:flex;
+      flex-direction: column;
+      min-height: 164px;
+    }
+
+    .species-top{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap: 10px;
+      padding: 10px 10px 8px;
+      border-bottom: 1px solid var(--line);
+      background: linear-gradient(180deg, rgba(2,6,23,.02), rgba(2,6,23,.00));
+    }
+
+    .formula{
+      font-weight: 800;
+      letter-spacing: .02em;
+      font-size: 16px;
+    }
+
+    /* 係数コントロール（スマホでも押しやすい） */
+    .coef{
+      display:flex;
+      align-items:center;
+      gap: 8px;
+    }
+
+    .step{
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: #fff;
+      font-size: 20px;
+      font-weight: 800;
+      cursor:pointer;
+      touch-action: manipulation;
+    }
+    .step:active{ transform: translateY(1px); }
+
+    .coef input{
+      width: 62px;
+      height: 42px;
+      text-align:center;
+      font-size: 18px;
+      font-weight: 800;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: #fff;
+    }
+
+    .species-body{
+      padding: 10px;
+      display:flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .molecules{
+      display:flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items:center;
+      min-height: 70px;
+    }
+
+    .mol{
+      width: 56px;
+      height: 56px;
+      border-radius: 14px;
+      background: rgba(2,6,23,.02);
+      border: 1px solid rgba(226,232,240,.9);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      position:relative;
+      overflow:hidden;
+    }
+
+    .more{
+      font-size: 12px;
+      color: var(--muted);
+      background: rgba(100,116,139,.08);
+      border: 1px dashed rgba(100,116,139,.25);
+      border-radius: 999px;
+      padding: 6px 10px;
+      font-weight: 700;
+    }
+
+    .mini-note{
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.3;
+    }
+
+    /* 原子カウントパネル */
+    .count-grid{
+      display:grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    .count-table{
+      width: 100%;
+      border-collapse: collapse;
+      overflow:hidden;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+    }
+
+    .count-table th,
+    .count-table td{
+      padding: 10px 10px;
+      border-bottom: 1px solid var(--line);
+      text-align:left;
+      font-size: 14px;
+    }
+
+    .count-table th{ background: rgba(2,6,23,.02); color: var(--muted); font-weight: 800; }
+
+    .count-table tr:last-child td{ border-bottom: none; }
+
+    .pill{
+      display:inline-flex;
+      align-items:center;
+      gap: 8px;
+      font-weight: 800;
+    }
+
+    .dot{
+      width: 14px;
+      height: 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(2,6,23,.10);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.7);
+    }
+
+    .num{
+      font-variant-numeric: tabular-nums;
+      font-weight: 900;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: rgba(2,6,23,.02);
+      display:inline-block;
+      min-width: 56px;
+      text-align:center;
+    }
+
+    .row-ok .num{ border-color: rgba(22,163,74,.35); background: rgba(22,163,74,.08); }
+    .row-ng .num{ border-color: rgba(220,38,38,.35); background: rgba(220,38,38,.08); }
+
+    .msg{
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      padding: 12px;
+      line-height: 1.45;
+      font-size: 14px;
+      background: rgba(2,6,23,.02);
+    }
+
+    .msg.ok{
+      border-color: rgba(22,163,74,.35);
+      background: rgba(22,163,74,.08);
+    }
+
+    .msg.ng{
+      border-color: rgba(220,38,38,.35);
+      background: rgba(220,38,38,.08);
+    }
+
+    .footer-note{
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    /* SVG内の文字が小さすぎないように */
+    svg{ display:block; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>化学反応式 係数パズル（中2理科）</h1>
+        <div class="sub">
+          係数（数字）を変えると、左辺・右辺の <b>原子モデル</b> の数がリアルタイムで増減します。<br>
+          左右の原子数がそろったら「判定」で <b>正解！</b>
+        </div>
+      </div>
+      <div class="toolbar">
+        <select id="problemSelect" class="select" aria-label="問題を選ぶ"></select>
+        <button id="resetBtn" class="btn" type="button">リセット</button>
+        <button id="checkBtn" class="btn primary" type="button">判定</button>
+      </div>
+    </header>
+
+    <div class="grid">
+      <!-- 左：パズル本体 -->
+      <section class="card">
+        <div class="card-head">
+          <div>
+            <div class="title" id="problemTitle">—</div>
+            <div class="hint" id="problemHint">—</div>
+          </div>
+          <div class="hint" id="eqText">—</div>
+        </div>
+        <div class="content">
+          <div class="equation" id="equationArea"></div>
+          <div class="footer-note">
+            ※分子（まとまり）で表示しています。係数が大きいときは、表示を軽くするために一部だけ表示して「+◯個」と出します。
+          </div>
+        </div>
+      </section>
+
+      <!-- 右：原子数の見える化 + メッセージ -->
+      <aside class="card">
+        <div class="card-head">
+          <div>
+            <div class="title">原子数のチェック</div>
+            <div class="hint">左辺と右辺の各原子数が一致しているか見よう</div>
+          </div>
+        </div>
+        <div class="content">
+          <div class="count-grid">
+            <table class="count-table" aria-label="原子数の表">
+              <thead>
+                <tr>
+                  <th>原子</th>
+                  <th>左辺</th>
+                  <th>右辺</th>
+                </tr>
+              </thead>
+              <tbody id="countBody"></tbody>
+            </table>
+            <div id="message" class="msg">係数を変えて、原子数をそろえてみよう。</div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    // ===============================
+    // 係数パズル：データ定義
+    // ===============================
+
+    // 原子の色（指定例）
+    const ATOM_COLOR = {
+      H: "#ffffff",   // 水素：白
+      O: "#ef4444",   // 酸素：赤
+      Ag: "#9ca3af",  // 銀：灰色
+      Na: "#fb923c",  // ナトリウム：オレンジ
+      C: "#111827"    // 炭素：黒
+      // 追加したい原子があればここに足せます
+    };
+
+    // 問題（3つ切り替え）
+    // ※balanced は「正しい係数（答え）」ですが、アプリでは表示しません。
+    const PROBLEMS = [
+      {
+        id: "water",
+        title: "水の合成",
+        hint: "水素と酸素が反応して水ができます。係数をそろえて原子数を一致させよう。",
+        reactants: ["H2", "O2"],
+        products: ["H2O"],
+        balanced: { reactants: [2, 1], products: [2] }
+      },
+      {
+        id: "ag2o",
+        title: "酸化銀の分解",
+        hint: "酸化銀を加熱すると、銀と酸素に分かれます。係数を調整しよう。",
+        reactants: ["Ag2O"],
+        products: ["Ag", "O2"],
+        balanced: { reactants: [2], products: [4, 1] }
+      },
+      {
+        id: "nahco3",
+        title: "炭酸水素ナトリウムの分解（重曹）",
+        hint: "炭酸水素ナトリウムを加熱すると、炭酸ナトリウム・水・二酸化炭素ができます。",
+        reactants: ["NaHCO3"],
+        products: ["Na2CO3", "H2O", "CO2"],
+        balanced: { reactants: [2], products: [1, 1, 1] }
+      }
+    ];
+
+    // ===============================
+    // 化学式パーサ（原子数を数える）
+    // 例: NaHCO3 -> {Na:1, H:1, C:1, O:3}
+    // ※この教材レベルでは括弧はほぼ出ませんが、念のため簡易対応
+    // ===============================
+
+    function parseFormula(formula) {
+      // 文字列をトークンとして順に読んでいく
+      let i = 0;
+
+      function readNumber() {
+        let num = "";
+        while (i < formula.length && /\d/.test(formula[i])) {
+          num += formula[i++];
+        }
+        return num === "" ? 1 : parseInt(num, 10);
+      }
+
+      function readElement() {
+        // 元素記号：大文字 + 小文字(あれば)
+        let sym = formula[i++];
+        if (i < formula.length && /[a-z]/.test(formula[i])) sym += formula[i++];
+        return sym;
+      }
+
+      function mergeCounts(dst, src, mul = 1) {
+        for (const k of Object.keys(src)) {
+          dst[k] = (dst[k] || 0) + src[k] * mul;
+        }
+      }
+
+      function parseGroup() {
+        const counts = {};
+        while (i < formula.length) {
+          const ch = formula[i];
+          if (ch === ")") break;
+
+          if (ch === "(") {
+            // 括弧グループ
+            i++; // "(" をスキップ
+            const inner = parseGroup();
+            if (formula[i] === ")") i++; // ")" をスキップ
+            const mul = readNumber();
+            mergeCounts(counts, inner, mul);
+          } else if (/[A-Z]/.test(ch)) {
+            const el = readElement();
+            const mul = readNumber();
+            counts[el] = (counts[el] || 0) + mul;
+          } else {
+            // 想定外の文字はスキップ
+            i++;
+          }
+        }
+        return counts;
+      }
+
+      const out = parseGroup();
+      return out;
+    }
+
+    // ===============================
+    // 分子（まとまり）の見た目テンプレート
+    // ここは「それっぽい形」にするための配置（正確な立体構造ではありません）
+    // ===============================
+
+    // 100x100 の座標系に原子を配置します
+    const MOLECULE_TEMPLATES = {
+      H2: [
+        { el: "H", x: 38, y: 50 },
+        { el: "H", x: 62, y: 50 }
+      ],
+      O2: [
+        { el: "O", x: 38, y: 50 },
+        { el: "O", x: 62, y: 50 }
+      ],
+      Ag: [
+        { el: "Ag", x: 50, y: 50 }
+      ],
+      H2O: [
+        { el: "O", x: 50, y: 54 },
+        { el: "H", x: 34, y: 42 },
+        { el: "H", x: 66, y: 42 }
+      ],
+      Ag2O: [
+        { el: "Ag", x: 32, y: 52 },
+        { el: "O",  x: 50, y: 50 },
+        { el: "Ag", x: 68, y: 52 }
+      ],
+      CO2: [
+        { el: "O", x: 30, y: 50 },
+        { el: "C", x: 50, y: 50 },
+        { el: "O", x: 70, y: 50 }
+      ],
+      NaHCO3: [
+        // とても雑なイメージ配置（中心にC、まわりにO、NaとH）
+        { el: "C",  x: 52, y: 52 },
+        { el: "O",  x: 72, y: 46 },
+        { el: "O",  x: 62, y: 72 },
+        { el: "O",  x: 34, y: 56 },
+        { el: "Na", x: 26, y: 30 },
+        { el: "H",  x: 70, y: 26 }
+      ],
+      Na2CO3: [
+        { el: "C",  x: 50, y: 54 },
+        { el: "O",  x: 70, y: 44 },
+        { el: "O",  x: 58, y: 74 },
+        { el: "O",  x: 30, y: 52 },
+        { el: "Na", x: 26, y: 30 },
+        { el: "Na", x: 76, y: 28 }
+      ]
+    };
+
+    // テンプレがない分子は「原子を丸く並べる」簡易表示
+    function makeFallbackTemplate(formulaCounts) {
+      const atoms = [];
+      // 原子をリスト化
+      for (const [el, n] of Object.entries(formulaCounts)) {
+        for (let k = 0; k < n; k++) atoms.push(el);
+      }
+      // ぐるっと円に並べる
+      const out = [];
+      const cx = 50, cy = 52;
+      const r = atoms.length <= 2 ? 14 : 20;
+      for (let idx = 0; idx < atoms.length; idx++) {
+        const a = (Math.PI * 2 * idx) / atoms.length;
+        out.push({ el: atoms[idx], x: cx + r * Math.cos(a), y: cy + r * Math.sin(a) });
+      }
+      return out.length ? out : [{ el: "?", x: 50, y: 50 }];
+    }
+
+    // 原子SVG（丸＋元素記号）
+    function atomCircle(el, x, y, r) {
+      const fill = ATOM_COLOR[el] || "#93c5fd"; // 未定義は青っぽく
+      const stroke = "rgba(2,6,23,.18)";
+
+      // 白(H)などが背景と同化しないように薄い影
+      const glow = (el === "H") ? "rgba(2,6,23,.08)" : "rgba(0,0,0,0)";
+
+      // 文字色：背景が暗い(C)なら白、それ以外は黒
+      const textColor = (el === "C") ? "#ffffff" : "#0f172a";
+
+      return `
+        <g>
+          <circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="2" />
+          <circle cx="${x}" cy="${y}" r="${r-2}" fill="none" stroke="${glow}" stroke-width="4" />
+          <text x="${x}" y="${y+5}" text-anchor="middle" font-size="18" font-weight="900" fill="${textColor}" style="paint-order:stroke;stroke:rgba(255,255,255,.75);stroke-width:2">${el}</text>
+        </g>
+      `;
+    }
+
+    // 分子SVGを作る（56x56の枠内に収める）
+    function makeMoleculeSVG(formula) {
+      const counts = parseFormula(formula);
+      const template = MOLECULE_TEMPLATES[formula] || makeFallbackTemplate(counts);
+      const r = 13; // 原子の半径
+
+      const atoms = template.map(p => atomCircle(p.el, p.x, p.y, r)).join("\n");
+      // 線（結合のイメージ）を少しだけ入れる：原子間を薄い線でつなぐ
+      // ※正確な結合ではありません（学習用の“まとまり”感）
+      const lines = template.length >= 2
+        ? template.slice(1).map((p, idx) => {
+            const a = template[0];
+            return `<line x1="${a.x}" y1="${a.y}" x2="${p.x}" y2="${p.y}" stroke="rgba(100,116,139,.45)" stroke-width="4" stroke-linecap="round" />`;
+          }).join("\n")
+        : "";
+
+      return `
+        <svg width="50" height="50" viewBox="0 0 100 100" aria-label="${formula} 分子モデル">
+          ${lines}
+          ${atoms}
+        </svg>
+      `;
+    }
+
+    // ===============================
+    // 状態（現在の問題と係数）
+    // ===============================
+
+    let currentIndex = 0;
+    let coefficients = { reactants: [], products: [] }; // 係数配列
+
+    // 表示を軽くするための「最大表示個数」
+    const MAX_SHOW = 12;
+
+    // DOM
+    const problemSelect = document.getElementById("problemSelect");
+    const problemTitle  = document.getElementById("problemTitle");
+    const problemHint   = document.getElementById("problemHint");
+    const eqText        = document.getElementById("eqText");
+    const equationArea  = document.getElementById("equationArea");
+    const countBody     = document.getElementById("countBody");
+    const message       = document.getElementById("message");
+    const resetBtn      = document.getElementById("resetBtn");
+    const checkBtn      = document.getElementById("checkBtn");
+
+    // ===============================
+    // 初期化
+    // ===============================
+
+    function init() {
+      // セレクトに問題を入れる
+      PROBLEMS.forEach((p, idx) => {
+        const opt = document.createElement("option");
+        opt.value = String(idx);
+        opt.textContent = `問題${idx+1}：${p.title}`;
+        problemSelect.appendChild(opt);
+      });
+
+      problemSelect.addEventListener("change", () => {
+        currentIndex = parseInt(problemSelect.value, 10) || 0;
+        loadProblem(currentIndex);
+      });
+
+      resetBtn.addEventListener("click", () => {
+        resetCoefficients();
+        renderAll();
+        setMessage("係数をリセットしました。もう一度そろえてみよう。", "");
+      });
+
+      checkBtn.addEventListener("click", () => {
+        const result = isBalanced();
+        if (result.ok) {
+          setMessage("正解！ 左辺と右辺で、すべての原子数が一致しています。", "ok");
+        } else {
+          setMessage("まだそろっていません。赤い行の原子数を見て、係数を調整しよう。", "ng");
+        }
+      });
+
+      // 最初の問題
+      loadProblem(0);
+    }
+
+    function resetCoefficients() {
+      const p = PROBLEMS[currentIndex];
+      coefficients.reactants = p.reactants.map(() => 1);
+      coefficients.products  = p.products.map(() => 1);
+    }
+
+    function loadProblem(idx) {
+      currentIndex = idx;
+      const p = PROBLEMS[currentIndex];
+      problemTitle.textContent = p.title;
+      problemHint.textContent = p.hint;
+      eqText.textContent = `${p.reactants.join(" + ")} → ${p.products.join(" + ")}`;
+      resetCoefficients();
+      renderAll();
+      setMessage("係数を変えて、原子数をそろえてみよう。", "");
+    }
+
+    // ===============================
+    // 原子数の計算
+    // ===============================
+
+    function sideAtomCounts(sideKey) {
+      // sideKey: 'reactants' / 'products'
+      const p = PROBLEMS[currentIndex];
+      const list = p[sideKey];
+      const coefs = coefficients[sideKey];
+      const total = {};
+
+      for (let i = 0; i < list.length; i++) {
+        const formula = list[i];
+        const coef = clampInt(coefs[i], 0, 99);
+        const counts = parseFormula(formula);
+        for (const [el, n] of Object.entries(counts)) {
+          total[el] = (total[el] || 0) + n * coef;
+        }
+      }
+      return total;
+    }
+
+    function allElements(leftCounts, rightCounts) {
+      const set = new Set([...Object.keys(leftCounts), ...Object.keys(rightCounts)]);
+      // 表示順を少し整える（H, O, C, Na, Ag のように）
+      const preferred = ["H","O","C","Na","Ag"];
+      const rest = [...set].filter(x => !preferred.includes(x)).sort();
+      return [...preferred.filter(x => set.has(x)), ...rest];
+    }
+
+    function isBalanced() {
+      const left = sideAtomCounts("reactants");
+      const right = sideAtomCounts("products");
+      const els = allElements(left, right);
+      const anyNonZero = [...coefficients.reactants, ...coefficients.products].some(v => clampInt(v,0,99) > 0);
+      const ok = anyNonZero && els.every(el => (left[el] || 0) === (right[el] || 0));
+      return { ok, left, right, els };
+    }
+
+    // ===============================
+    // 描画
+    // ===============================
+
+    function renderAll() {
+      renderEquation();
+      renderCounts();
+    }
+
+    function renderEquation() {
+      const p = PROBLEMS[currentIndex];
+      equationArea.innerHTML = "";
+
+      const leftSide = document.createElement("div");
+      leftSide.className = "side";
+      const rightSide = document.createElement("div");
+      rightSide.className = "side";
+
+      // 左辺（反応前）
+      p.reactants.forEach((f, idx) => {
+        leftSide.appendChild(makeSpeciesCard("reactants", idx, f));
+        if (idx !== p.reactants.length - 1) leftSide.appendChild(makeSep("+"));
+      });
+
+      // 右辺（反応後）
+      p.products.forEach((f, idx) => {
+        rightSide.appendChild(makeSpeciesCard("products", idx, f));
+        if (idx !== p.products.length - 1) rightSide.appendChild(makeSep("+"));
+      });
+
+      // 反応矢印
+      const arrow = makeSep("→");
+      arrow.style.fontSize = "22px";
+      arrow.style.padding = "0 10px";
+
+      equationArea.appendChild(leftSide);
+      equationArea.appendChild(arrow);
+      equationArea.appendChild(rightSide);
+    }
+
+    function makeSep(text) {
+      const s = document.createElement("div");
+      s.className = "sep";
+      s.textContent = text;
+      return s;
+    }
+
+    function makeSpeciesCard(sideKey, idx, formula) {
+      const card = document.createElement("div");
+      card.className = "species";
+
+      // 上段（化学式＋係数）
+      const top = document.createElement("div");
+      top.className = "species-top";
+
+      const f = document.createElement("div");
+      f.className = "formula";
+      f.innerHTML = formatFormulaHTML(formula);
+
+      const coef = document.createElement("div");
+      coef.className = "coef";
+
+      const minus = document.createElement("button");
+      minus.className = "step";
+      minus.type = "button";
+      minus.textContent = "−";
+      minus.setAttribute("aria-label", "係数を1減らす");
+
+      const input = document.createElement("input");
+      input.type = "number";
+      input.min = "0";
+      input.max = "99";
+      input.step = "1";
+      input.inputMode = "numeric";
+      input.value = String(coefficients[sideKey][idx] ?? 1);
+      input.setAttribute("aria-label", "係数");
+
+      const plus = document.createElement("button");
+      plus.className = "step";
+      plus.type = "button";
+      plus.textContent = "+";
+      plus.setAttribute("aria-label", "係数を1増やす");
+
+      // 入力イベント
+      const update = (next) => {
+        coefficients[sideKey][idx] = clampInt(next, 0, 99);
+        // 入力枠にも反映（例えばマイナス入力など）
+        input.value = String(coefficients[sideKey][idx]);
+        // 分子表示とカウントを更新
+        renderAll();
+        setMessage("係数を調整中… 原子数がそろったら『判定』を押そう。", "");
+      };
+
+      minus.addEventListener("click", () => update((coefficients[sideKey][idx] ?? 1) - 1));
+      plus.addEventListener("click", () => update((coefficients[sideKey][idx] ?? 1) + 1));
+      input.addEventListener("input", () => update(input.value));
+
+      coef.appendChild(minus);
+      coef.appendChild(input);
+      coef.appendChild(plus);
+
+      top.appendChild(f);
+      top.appendChild(coef);
+
+      // 本体（分子のまとまり表示）
+      const body = document.createElement("div");
+      body.className = "species-body";
+
+      const molecules = document.createElement("div");
+      molecules.className = "molecules";
+
+      const coefNum = clampInt(coefficients[sideKey][idx] ?? 1, 0, 99);
+      const show = Math.min(coefNum, MAX_SHOW);
+      for (let i = 0; i < show; i++) {
+        const m = document.createElement("div");
+        m.className = "mol";
+        m.innerHTML = makeMoleculeSVG(formula);
+        molecules.appendChild(m);
+      }
+
+      // 係数が大きいときは「+残り」を表示
+      if (coefNum > MAX_SHOW) {
+        const more = document.createElement("div");
+        more.className = "more";
+        more.textContent = `+${coefNum - MAX_SHOW}個`;
+        molecules.appendChild(more);
+      }
+
+      const note = document.createElement("div");
+      note.className = "mini-note";
+      const counts = parseFormula(formula);
+      note.innerHTML = `1分子あたり：${Object.entries(counts).map(([el,n])=>`${el}${n}`).join(" ")}`;
+
+      body.appendChild(molecules);
+      body.appendChild(note);
+
+      card.appendChild(top);
+      card.appendChild(body);
+
+      return card;
+    }
+
+    // 下付き（H2など）をHTMLで表示
+    function formatFormulaHTML(formula) {
+      // 数字は下付きにする
+      return formula.replace(/(\d+)/g, "<sub>$1</sub>");
+    }
+
+    function renderCounts() {
+      const res = isBalanced();
+      const left = res.left;
+      const right = res.right;
+      const els = res.els;
+
+      countBody.innerHTML = "";
+
+      for (const el of els) {
+        const l = left[el] || 0;
+        const r = right[el] || 0;
+        const tr = document.createElement("tr");
+        tr.className = (l === r) ? "row-ok" : "row-ng";
+
+        const color = ATOM_COLOR[el] || "#93c5fd";
+
+        tr.innerHTML = `
+          <td>
+            <span class="pill">
+              <span class="dot" style="background:${color}"></span>
+              <span>${el}</span>
+            </span>
+          </td>
+          <td><span class="num">${l}</span></td>
+          <td><span class="num">${r}</span></td>
+        `;
+        countBody.appendChild(tr);
+      }
+    }
+
+    function setMessage(text, mode) {
+      message.textContent = text;
+      message.className = "msg" + (mode ? (" " + mode) : "");
+    }
+
+    function clampInt(v, min, max) {
+      const n = Number.parseInt(String(v), 10);
+      if (Number.isNaN(n)) return min;
+      return Math.max(min, Math.min(max, n));
+    }
+
+    // 起動
+    init();
+  </script>
+</body>
+</html>
